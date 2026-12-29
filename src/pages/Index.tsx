@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { TaskCard } from "@/components/tasks/TaskCard";
+import { TaskGrid } from "@/components/tasks/TaskGrid";
 import { TaskForm } from "@/components/tasks/TaskForm";
 import { TaskFilters } from "@/components/tasks/TaskFilters";
 import { StatsOverview } from "@/components/dashboard/StatsOverview";
@@ -23,7 +23,7 @@ const Index = () => {
   };
 
   return (
-    <main className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6">
+    <main className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6">
       <header className="flex items-center justify-between gap-4">
         <h1 className="text-2xl font-bold text-primary">TaskFlow</h1>
         <Button onClick={() => openForm()}>
@@ -36,33 +36,13 @@ const Index = () => {
 
       <TaskFilters value={filter} onChange={setFilter} />
 
-      {list.length === 0 ? (
-        <div className="flex flex-col items-start gap-3 rounded-xl border border-dashed p-6">
-          <p className="text-muted-foreground">No tasks yet.</p>
-          <Button onClick={() => openForm()}>
-            <Plus className="mr-2 h-4 w-4" />
-            Create your first task
-          </Button>
-        </div>
-      ) : visible.length === 0 ? (
-        <div
-          data-testid="no-matches"
-          className="flex flex-col items-start gap-3 rounded-xl border border-dashed p-6"
-        >
-          <p className="text-muted-foreground">No tasks match these filters.</p>
-          <Button variant="outline" onClick={() => setFilter(NO_FILTER)}>
-            Clear filters
-          </Button>
-        </div>
-      ) : (
-        <ul className="space-y-3">
-          {visible.map((task) => (
-            <li key={task.id}>
-              <TaskCard task={task} onEdit={openForm} />
-            </li>
-          ))}
-        </ul>
-      )}
+      <TaskGrid
+        tasks={visible}
+        hasAnyTasks={list.length > 0}
+        onEdit={openForm}
+        onCreate={() => openForm()}
+        onClearFilters={() => setFilter(NO_FILTER)}
+      />
 
       <TaskForm open={formOpen} onOpenChange={setFormOpen} task={editingTask} />
     </main>
