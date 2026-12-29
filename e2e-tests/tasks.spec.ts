@@ -208,6 +208,28 @@ test.describe("dashboard statistics", () => {
   });
 });
 
+test.describe("responsive card grid", () => {
+  test("a narrow screen shows one card per row [R8.1]", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await addTask(page, { title: "Narrow one" });
+    await addTask(page, { title: "Narrow two" });
+
+    const first = await taskCard(page, "Narrow one").boundingBox();
+    const second = await taskCard(page, "Narrow two").boundingBox();
+    expect(first && second && Math.abs(second.y - first.y) >= first.height - 1).toBe(true);
+  });
+
+  test("a wide screen shows several cards per row [R8.2]", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await addTask(page, { title: "Wide one" });
+    await addTask(page, { title: "Wide two" });
+
+    const first = await taskCard(page, "Wide one").boundingBox();
+    const second = await taskCard(page, "Wide two").boundingBox();
+    expect(first && second && Math.abs(second.y - first.y) < 1).toBe(true);
+  });
+});
+
 function taskCard(page: Page, title: string) {
   return page.getByRole("listitem").filter({ hasText: title });
 }
