@@ -40,18 +40,18 @@ describe("filterTasks", () => {
   });
 
   it("keeps only tasks with the chosen status", () => {
-    expect(ids(filterTasks(tasks, { status: "Pending", priority: "all" }))).toEqual(["1", "2"]);
+    expect(ids(filterTasks(tasks, { status: "Pending", priority: "all", search: "" }))).toEqual(["1", "2"]);
   });
 
   it("keeps only tasks with the chosen priority", () => {
-    expect(ids(filterTasks(tasks, { status: "all", priority: "High" }))).toEqual(["1", "3"]);
+    expect(ids(filterTasks(tasks, { status: "all", priority: "High", search: "" }))).toEqual(["1", "3"]);
   });
 
   it("keeps only tasks matching both filters", () => {
-    expect(ids(filterTasks(tasks, { status: "Pending", priority: "High" }))).toEqual(["1"]);
+    expect(ids(filterTasks(tasks, { status: "Pending", priority: "High", search: "" }))).toEqual(["1"]);
   });
 
   it("returns an empty list when nothing matches", () => {
-    expect(filterTasks(tasks, { status: "In Progress", priority: "all" })).toEqual([]);
+    expect(filterTasks(tasks, { status: "In Progress", priority: "all", search: "" })).toEqual([]);
   });
 });

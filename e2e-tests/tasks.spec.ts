@@ -172,6 +172,60 @@ test.describe("filtering tasks", () => {
   });
 });
 
+test.describe("searching by title", () => {
+  const searchBox = (page: Page) => page.getByRole("searchbox", { name: "Search tasks" });
+
+  test("typing text shows only tasks whose title contains it, ignoring case [R10.1]", async ({ page }) => {
+    await addTask(page, { title: "Write Report" });
+    await addTask(page, { title: "Pay invoices" });
+    await page.goto("/");
+    await searchBox(page).fill("report");
+
+    await expect(page.getByRole("heading", { name: "Write Report" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Pay invoices" })).toBeHidden();
+  });
+
+  test("an empty search box shows all tasks [R10.2]", async ({ page }) => {
+    await addTask(page, { title: "Write Report" });
+    await addTask(page, { title: "Pay invoices" });
+    await page.goto("/");
+    await searchBox(page).fill("report");
+    await searchBox(page).fill("");
+
+    await expect(page.getByRole("heading", { name: "Write Report" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Pay invoices" })).toBeVisible();
+  });
+
+  test("a search matching no task shows the no-match state with Clear filters [R10.3]", async ({ page }) => {
+    await addTask(page, { title: "Write Report" });
+    await page.goto("/");
+    await searchBox(page).fill("zzz-no-such-task");
+
+    await expect(page.getByText("No tasks match these filters.")).toBeVisible();
+    await expect(page.getByTestId("no-matches").getByRole("button", { name: "Clear filters" })).toBeVisible();
+  });
+
+  test("Clear filters clears the search text as well as the other filters [R10.4]", async ({ page }) => {
+    await addTask(page, { title: "Write Report", status: "Pending" });
+    await addTask(page, { title: "Pay invoices", status: "Completed" });
+    await page.goto("/");
+    await searchBox(page).fill("report");
+    await chooseFilter(page, "Filter by status", "Completed");
+    await page.getByRole("button", { name: "Clear filters" }).first().click();
+
+    await expect(searchBox(page)).toHaveValue("");
+    await expect(page.getByRole("heading", { name: "Write Report" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Pay invoices" })).toBeVisible();
+  });
+
+  test("the search box keeps at most 100 characters [R10.5]", async ({ page }) => {
+    await page.goto("/");
+    await searchBox(page).pressSequentially("a".repeat(105));
+
+    await expect(searchBox(page)).toHaveValue("a".repeat(100));
+  });
+});
+
 test.describe("dashboard statistics", () => {
   test("the total number of tasks is shown [R6.1]", async ({ page }) => {
     await addTask(page, { title: "First task" });
