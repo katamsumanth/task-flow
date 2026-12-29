@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { TaskGrid } from "@/components/tasks/TaskGrid";
+import { TaskCard } from "@/components/tasks/TaskCard";
 import { TaskForm } from "@/components/tasks/TaskForm";
 import { TaskFilters } from "@/components/tasks/TaskFilters";
 import { StatsOverview } from "@/components/dashboard/StatsOverview";
@@ -23,7 +23,7 @@ const Index = () => {
   };
 
   return (
-    <main className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
+    <main className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6">
       <header className="flex items-center justify-between gap-4">
         <h1 className="text-2xl font-bold text-primary">TaskFlow</h1>
         <Button onClick={() => openForm()}>
@@ -55,7 +55,13 @@ const Index = () => {
           </Button>
         </div>
       ) : (
-        <TaskGrid tasks={visible} onEdit={openForm} />
+        <ul className="space-y-3">
+          {visible.map((task) => (
+            <li key={task.id}>
+              <TaskCard task={task} onEdit={openForm} />
+            </li>
+          ))}
+        </ul>
       )}
 
       <TaskForm open={formOpen} onOpenChange={setFormOpen} task={editingTask} />
